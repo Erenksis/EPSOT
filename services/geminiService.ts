@@ -1,21 +1,29 @@
 import { GoogleGenAI } from "@google/genai";
 import { DeviceConfig } from "../types";
 
-export const analyzeInfrastructure = async (devices: DeviceConfig[], totalEps: number) => {
-  // Safety check for GitHub Pages or environments where API Key might be missing
-  if (!process.env.API_KEY) {
-    console.warn("Gemini API Key is missing.");
-    return `
-      <div class="p-4 bg-amber-900/20 border border-amber-700/50 rounded-lg text-amber-200">
-        <strong>Configuration Error:</strong> API Key is missing.<br/>
-        <span class="text-sm opacity-80">To enable AI analysis on GitHub Pages, ensure the API Key is injected during the build process or via environment variables. The calculator functions remain fully operational.</span>
-      </div>
-    `;
+// Safe environment access that works in both Node (build) and Browser (runtime)
+const getEnvApiKey = () => {
+  try {
+    // @ts-ignore - process might be undefined in browser without polyfills
+    if (typeof process !== 'undefined' && process.env && process.env.API_KEY) {
+      // @ts-ignore
+      return process.env.API_KEY;
+    }
+  } catch (e) {
+    // Ignore error if process is not defined
+  }
+  return null;
+};
+
+export const analyzeInfrastructure = async (devices: DeviceConfig[], totalEps: number, userApiKey?: string) => {
+  const apiKey = userApiKey || getEnvApiKey();
+
+  if (!apiKey) {
+    return "MISSING_KEY";
   }
 
   try {
-    // Initialize client only when needed to prevent app-wide crashes on load
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey });
 
     const inventorySummary = devices
       .filter(d => d.count > 0)
@@ -47,6 +55,6 @@ export const analyzeInfrastructure = async (devices: DeviceConfig[], totalEps: n
     return response.text;
   } catch (error) {
     console.error("Error calling Gemini:", error);
-    return "<p>Unable to generate AI analysis at this time. Please try again later.</p>";
+    return "<p>Unable to generate AI analysis. Please check your API Key and try again.</p>";
   }
 };

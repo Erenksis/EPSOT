@@ -18,7 +18,7 @@ export const ResultsPanel: React.FC<Props> = ({ result, devices }) => {
   const handleExportCsv = () => {
     const csvRows = [
       ['OT SOC Sizing Estimator Report'],
-      [`Generated: ${new Date().toLocaleDateString()}`],
+      [`Generated: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`],
       [''],
       ['Device Type', 'Count', 'Avg EPS/Dev', 'Total EPS', 'Description'],
       ...devices.filter(d => d.count > 0).map(d => [
@@ -33,7 +33,9 @@ export const ResultsPanel: React.FC<Props> = ({ result, devices }) => {
       ['RECOMMENDED PACKAGE', '', '', result.recommendedPackage]
     ];
 
-    const csvContent = "data:text/csv;charset=utf-8," 
+    // Add Byte Order Mark (BOM) for proper Excel UTF-8 handling (Turkish characters)
+    const BOM = "\uFEFF";
+    const csvContent = "data:text/csv;charset=utf-8," + BOM 
         + csvRows.map(e => e.join(",")).join("\n");
     
     const encodedUri = encodeURI(csvContent);
@@ -55,7 +57,7 @@ export const ResultsPanel: React.FC<Props> = ({ result, devices }) => {
         <button 
           onClick={handleExportCsv}
           className="text-xs flex items-center gap-1 bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-md transition-colors border border-slate-600"
-          title="Export to CSV"
+          title="Download CSV Report"
         >
           <Download className="w-3 h-3" />
           Export

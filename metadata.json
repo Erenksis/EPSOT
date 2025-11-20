@@ -1,0 +1,5 @@
+{
+  "name": "OT SOC EPS Estimator",
+  "description": "A specialized calculator for estimating Events Per Second (EPS) in Operational Technology (OT) environments, featuring AI-driven infrastructure analysis and package sizing.",
+  "requestFramePermissions": []
+}
